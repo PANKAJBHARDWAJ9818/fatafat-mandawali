@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fatafat Mandawali — Login & Sign Up</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --brand-dark: #0f172a;
+      --accent: #ff5a1f;
+      --accent-soft: rgba(255, 90, 31, 0.12);
+      --card-bg: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --radius-pill: 999px;
+      --radius-card: 28px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #ffffff;
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    .auth-shell {
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: grid;
+      grid-template-columns: 1.75fr 1fr;
+    }
+
+    /* ================= LEFT HERO PANEL ================= */
+    .hero-panel {
+      position: relative;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255, 90, 31, 0.25), transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(56, 189, 248, 0.18), transparent 45%),
+        linear-gradient(145deg, var(--brand-dark) 0%, #162036 100%);
+      color: #fff;
+      padding: 48px 64px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .brand-header {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo-svg {
+      width: 50px;
+      height: 50px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 8px 18px rgba(255, 90, 31, 0.35));
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .brand-header:hover .logo-svg { transform: scale(1.08) rotate(-4deg); }
+
+    .brand-name { display: flex; flex-direction: column; line-height: 1.05; }
+    .brand-name .top { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; color: #ffffff; }
+    .brand-name .top span { color: var(--accent); }
+    .brand-name .sub { font-size: 0.74rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #94a3b8; margin-top: 3px; }
+
+    .floating-art { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+
+    .art-icon {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(8px);
+      border-radius: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255, 255, 255, 0.78);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+      animation: floatY 6s ease-in-out infinite;
+    }
+
+    .art-icon svg { width: 52%; height: 52%; }
+    .icon-bag { width: 72px; height: 72px; top: 18%; right: 12%; animation-delay: 0s; }
+    .icon-cart { width: 88px; height: 88px; bottom: 22%; right: 10%; animation-delay: -1.8s; color: #ff8c61; }
+    .icon-tag { width: 58px; height: 58px; top: 44%; right: 26%; animation-delay: -3.2s; }
+    .icon-box { width: 64px; height: 64px; bottom: 14%; left: 54%; animation-delay: -4.5s; }
+
+    @keyframes floatY {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-16px) rotate(5deg); }
+    }
+
+    .hero-copy { position: relative; z-index: 2; max-width: 520px; margin: auto 0; padding: 28px 0; }
+    .slide-text-wrap { min-height: 190px; transition: opacity 0.45s ease, transform 0.45s ease; }
+    .slide-text-wrap.fade-out { opacity: 0; transform: translateY(-14px); }
+    .slide-text-wrap.fade-in { opacity: 1; transform: translateY(0); }
+    .hero-copy h1 { font-size: clamp(2.2rem, 3.8vw, 3.25rem); font-weight: 800; line-height: 1.14; letter-spacing: -0.025em; margin-bottom: 16px; }
+    .hero-copy h1 span { color: var(--accent); }
+    .hero-copy p { font-size: 1.05rem; line-height: 1.65; color: #cbd5e1; }
+
+    .slide-dots { position: relative; z-index: 2; display: flex; align-items: center; gap: 8px; }
+    .dot { height: 6px; width: 10px; border-radius: var(--radius-pill); background: rgba(255, 255, 255, 0.25); cursor: pointer; transition: all 0.35s ease; border: none; }
+    .dot.active { width: 32px; background: var(--accent); }
+
+    .hero-footer { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; font-size: 0.85rem; color: #94a3b8; }
+
+    /* ================= RIGHT AUTH PANEL (Patterned Background) ================= */
+    .auth-panel {
+      position: relative;
+      background-color: #f8fafc;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(255, 90, 31, 0.10), transparent 42%),
+        radial-gradient(circle at 90% 88%, rgba(15, 23, 42, 0.07), transparent 45%),
+        radial-gradient(rgba(15, 23, 42, 0.14) 1.15px, transparent 1.15px),
+        repeating-linear-gradient(
+          -45deg,
+          rgba(255, 90, 31, 0.03) 0px,
+          rgba(255, 90, 31, 0.03) 2px,
+          transparent 2px,
+          transparent 18px
+        );
+      background-size: 100% 100%, 100% 100%, 22px 22px, 100% 100%;
+      padding: 36px 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Decorative SVG Doodles / Random Shapes behind the form */
+    .right-patterns {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .pattern-shape {
+      position: absolute;
+      opacity: 0.16;
+      color: var(--brand-dark);
+      animation: driftPattern 9s ease-in-out infinite;
+    }
+
+    .pattern-shape.accent {
+      color: var(--accent);
+      opacity: 0.18;
+    }
+
+    .ps-1 { width: 42px; top: 6%; left: 8%; transform: rotate(-16deg); animation-delay: 0s; }
+    .ps-2 { width: 54px; top: 14%; right: 7%; transform: rotate(22deg); animation-delay: -2s; }
+    .ps-3 { width: 34px; bottom: 18%; left: 6%; transform: rotate(12deg); animation-delay: -4s; }
+    .ps-4 { width: 48px; bottom: 7%; right: 10%; transform: rotate(-20deg); animation-delay: -6s; }
+    .ps-5 { width: 96px; top: -28px; right: -28px; border-radius: 999px; border: 2px dashed rgba(255, 90, 31, 0.22); height: 96px; animation: none; }
+    .ps-6 { width: 120px; bottom: -40px; left: -36px; border-radius: 34px; border: 2px solid rgba(15, 23, 42, 0.08); height: 120px; transform: rotate(18deg); animation: none; }
+
+    @keyframes driftPattern {
+      0%, 100% { transform: translateY(0px) rotate(var(--r, 0deg)); }
+      50% { transform: translateY(-9px) rotate(calc(var(--r, 0deg) + 6deg)); }
+    }
+
+    .auth-inner {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 360px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .toggle-box {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border-radius: 24px;
+      padding: 6px;
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.05);
+    }
+
+    .toggle-slider {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      width: calc(50% - 6px);
+      height: calc(100% - 12px);
+      background: var(--brand-dark);
+      border-radius: 18px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.22);
+      transition: transform 0.38s cubic-bezier(0.34, 1.4, 0.64, 1);
+      z-index: 0;
+    }
+
+    .toggle-box[data-mode="signin"] .toggle-slider { transform: translateX(100%); }
+
+    .toggle-btn {
+      position: relative;
+      z-index: 1;
+      border: none;
+      background: transparent;
+      padding: 13px 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      border-radius: 18px;
+      transition: color 0.25s ease, transform 0.15s ease;
+    }
+
+    .toggle-btn:hover { color: var(--text); }
+    .toggle-btn:active { transform: scale(0.95); }
+    .toggle-btn.active { color: #ffffff; }
+
+    .form-card {
+        border: 1px solid rgba(255, 255, 255, 0.7);
+        border-radius: var(--radius-card);
+        padding: 28px 22px 24px;
+        background: rgba(255, 255, 255, 0.5);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+        overflow: hidden;
+        }
+
+
+    .form-animate { display: flex; flex-direction: column; gap: 15px; transition: opacity 0.28s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
+    .form-animate.switching { opacity: 0; transform: translateX(18px); }
+    .form-animate.switching-back { opacity: 0; transform: translateX(-18px); }
+
+    .field-group { position: relative; }
+
+    .field-group > svg {
+      position: absolute;
+      left: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 18px;
+      height: 18px;
+      color: #94a3b8;
+      pointer-events: none;
+      transition: color 0.2s ease;
+    }
+
+    .pill-input {
+      width: 100%;
+      padding: 14px 18px 14px 46px;
+      border-radius: var(--radius-pill);
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      font-size: 0.94rem;
+      font-weight: 500;
+      color: var(--text);
+      outline: none;
+      transition: all 0.25s ease;
+    }
+
+    .pill-input::placeholder { color: #94a3b8; }
+    .pill-input:hover { border-color: #cbd5e1; background: #fff; }
+    .pill-input:focus { border-color: var(--accent); background: #ffffff; box-shadow: 0 0 0 4px var(--accent-soft); }
+    .field-group:focus-within > svg { color: var(--accent); }
+
+    .name-field-wrap { overflow: hidden; max-height: 64px; opacity: 1; transform: translateY(0); transition: max-height 0.32s ease, opacity 0.25s ease, transform 0.28s ease, margin 0.3s ease; }
+    .name-field-wrap.hidden { max-height: 0; opacity: 0; transform: translateY(-8px); margin-bottom: -15px; pointer-events: none; }
+
+    .password-block { display: flex; flex-direction: column; gap: 6px; }
+    .eye-row { display: flex; justify-content: flex-end; padding-right: 10px; }
+
+    .eye-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 3px 6px;
+      border-radius: 8px;
+      transition: color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+    }
+
+    .eye-btn:hover { color: var(--accent); background: var(--accent-soft); }
+    .eye-btn:active { transform: scale(0.94); }
+    .eye-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    .primary-btn {
+      align-self: center;
+      min-width: 160px;
+      margin-top: 2px;
+      padding: 13px 28px;
+      border: none;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--accent) 0%, #ff7a45 100%);
+      color: #ffffff;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 22px rgba(255, 90, 31, 0.32);
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
+    }
+
+    .primary-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 28px rgba(255, 90, 31, 0.4); }
+    .primary-btn:active { transform: translateY(1px) scale(0.95); box-shadow: 0 5px 12px rgba(255, 90, 31, 0.3); }
+
+    .ripple { position: absolute; border-radius: 50%; background: rgba(255, 255, 255, 0.45); transform: scale(0); animation: rippleAnim 0.55s linear; pointer-events: none; }
+    @keyframes rippleAnim { to { transform: scale(4); opacity: 0; } }
+
+    .switch-footer { margin-top: 8px; padding-top: 16px; border-top: 1px dashed var(--border); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .switch-footer p { font-size: 0.88rem; font-weight: 500; color: var(--muted); }
+
+    .secondary-pill-btn {
+      padding: 9px 26px;
+      border-radius: var(--radius-pill);
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .secondary-pill-btn:hover { border-color: var(--brand-dark); background: var(--brand-dark); color: #ffffff; transform: translateY(-2px); }
+    .secondary-pill-btn:active { transform: scale(0.94); }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--brand-dark);
+      color: #fff;
+      padding: 13px 20px;
+      border-radius: 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.25);
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.35s cubic-bezier(0.34, 1.4, 0.64, 1);
+      z-index: 100;
+    }
+
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    @media (max-width: 900px) {
+      .auth-shell { grid-template-columns: 1fr; min-height: 100vh; }
+      .hero-panel { padding: 32px 24px; min-height: 290px; }
+      .slide-text-wrap { min-height: 130px; }
+      .icon-bag, .icon-cart, .icon-tag, .icon-box { opacity: 0.45; transform: scale(0.72); }
+      .auth-panel { padding: 28px 20px 40px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="auth-shell">
+    <!-- ========== LEFT SHOWCASE AREA ========== -->
+    <section class="hero-panel">
+      <div class="floating-art" aria-hidden="true">
+        <div class="art-icon icon-bag">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
+            <path d="M3 6h18"/>
+            <path d="M16 10a4 4 0 0 1-8 0"/>
+          </svg>
+        </div>
+        <div class="art-icon icon-cart">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="8" cy="21" r="1"/>
+            <circle cx="19" cy="21" r="1"/>
+            <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
+          </svg>
+        </div>
+        <div class="art-icon icon-tag">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/>
+            <circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="art-icon icon-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m7.5 4.27 9 5.15"/>
+            <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+            <path d="m3.3 7 8.7 5 8.7-5"/>
+            <path d="M12 22V12"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="brand-header">
+        <svg class="logo-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="64" height="64" rx="18" fill="url(#logoGrad)"/>
+          <path d="M22 22C22 16.477 26.477 12 32 12C37.523 12 42 16.477 42 22" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+          <path d="M16 23H48L45.2 48.2C44.9 50.9 42.6 53 39.9 53H24.1C21.4 53 19.1 50.9 18.8 48.2L16 23Z" fill="#FFFFFF"/>
+          <path d="M35.5 28L25.5 40H32.5L29 49L39 36.5H32L35.5 28Z" fill="#FF5A1F"/>
+          <defs>
+            <linearGradient id="logoGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#FF5A1F"/>
+              <stop offset="1" stop-color="#FF8A3D"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div class="brand-name">
+          <span class="top">Fatafat <span>Mandawali</span></span>
+          <span class="sub">Hyperlocal Express Store</span>
+        </div>
+      </div>
+
+      <div class="hero-copy">
+        <div class="slide-text-wrap fade-in" id="slideText">
+          <h1>Shop from your area, delivered <span>fatafat.</span></h1>
+          <p>Why wait 7 days for Amazon or pay for Prime? Browse live stock from 100+ local Mandawali shops and get it delivered the very same day.</p>
+        </div>
+      </div>
+
+      <div class="hero-footer">
+        <div class="slide-dots" id="slideDots">
+          <button class="dot active" aria-label="Slide 1"></button>
+          <button class="dot" aria-label="Slide 2"></button>
+          <button class="dot" aria-label="Slide 3"></button>
+          <button class="dot" aria-label="Slide 4"></button>
+        </div>
+        <span>Fast returns • Zero Prime fees</span>
+      </div>
+    </section>
+
+    <!-- ========== RIGHT AUTH AREA ========== -->
+    <section class="auth-panel">
+      <!-- Subtle Random Patterns & Mini Doodles -->
+      <div class="right-patterns" aria-hidden="true">
+        <div class="pattern-shape ps-5"></div>
+        <div class="pattern-shape ps-6"></div>
+
+        <svg class="pattern-shape accent ps-1" style="--r:-16deg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/>
+        </svg>
+        <svg class="pattern-shape ps-2" style="--r:22deg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/>
+        </svg>
+        <svg class="pattern-shape ps-3" style="--r:12deg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>
+        </svg>
+        <svg class="pattern-shape accent ps-4" style="--r:-20deg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
+        </svg>
+      </div>
+
+      <div class="auth-inner">
+        <div class="toggle-box" id="toggleBox" data-mode="signup">
+          <div class="toggle-slider"></div>
+          <button type="button" class="toggle-btn active" id="tabSignUp">Sign up</button>
+          <button type="button" class="toggle-btn" id="tabSignIn">Sign in</button>
+        </div>
+
+        <div class="form-card">
+          <form id="authForm" class="form-animate" novalidate>
+            <div class="name-field-wrap" id="nameWrap">
+              <div class="field-group">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+                  <circle cx="12" cy="7" r="4"/>
+                </svg>
+                <input type="text" id="nameInput" class="pill-input" placeholder="Name" autocomplete="name" />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+              </svg>
+              <input type="tel" id="phoneInput" class="pill-input" placeholder="Phone number" maxlength="10" autocomplete="tel" />
+            </div>
+
+            <div class="password-block">
+              <div class="field-group">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+                <input type="password" id="passwordInput" class="pill-input" placeholder="Password" autocomplete="current-password" />
+              </div>
+              <div class="eye-row">
+                <button type="button" class="eye-btn" id="togglePass" aria-label="Toggle password visibility">
+                  <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  </svg>
+                  <span id="eyeLabel">Show password</span>
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" class="primary-btn" id="submitBtn">Create</button>
+
+            <div class="switch-footer">
+              <p id="footerQuestion">already have an account??</p>
+              <button type="button" class="secondary-pill-btn" id="footerSwitchBtn">Sign in</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const slides = [
+      { title: `Shop from your area, delivered <span>fatafat.</span>`, desc: `Why wait 7 days for Amazon or pay for Prime? Browse live stock from 100+ local Mandawali shops and get it delivered the very same day.` },
+      { title: `Find that exact color <span>without roaming.</span>`, desc: `Check which shop in Mandawali has your size and color right now. Tap once, lock your piece, and skip walking door to door.` },
+      { title: `Instant exchanges, <span>zero headaches.</span>`, desc: `Size didn't fit? Since the shop is right around the corner, our local rider swaps your item within hours—no 5-day pickup waits.` },
+      { title: `Mandawali's market, <span>now in your pocket.</span>`, desc: `Support trusted local sellers and enjoy superfast delivery, transparent prices, and quick local refunds.` }
+    ];
+
+    let currentSlide = 0;
+    const slideTextEl = document.getElementById('slideText');
+    const dotButtons = document.querySelectorAll('#slideDots .dot');
+
+    function showSlide(index) {
+      currentSlide = index;
+      slideTextEl.classList.remove('fade-in');
+      slideTextEl.classList.add('fade-out');
+      setTimeout(() => {
+        slideTextEl.innerHTML = `<h1>${slides[index].title}</h1><p>${slides[index].desc}</p>`;
+        slideTextEl.classList.remove('fade-out');
+        slideTextEl.classList.add('fade-in');
+      }, 300);
+      dotButtons.forEach((dot, i) => dot.classList.toggle('active', i === index));
+    }
+
+    let autoSlide = setInterval(() => showSlide((currentSlide + 1) % slides.length), 4200);
+    dotButtons.forEach((dot, idx) => {
+      dot.addEventListener('click', () => {
+        clearInterval(autoSlide);
+        showSlide(idx);
+        autoSlide = setInterval(() => showSlide((currentSlide + 1) % slides.length), 4200);
+      });
+    });
+
+    let mode = 'signup';
+    const toggleBox = document.getElementById('toggleBox');
+    const tabSignUp = document.getElementById('tabSignUp');
+    const tabSignIn = document.getElementById('tabSignIn');
+    const authForm = document.getElementById('authForm');
+    const nameWrap = document.getElementById('nameWrap');
+    const submitBtn = document.getElementById('submitBtn');
+    const footerQuestion = document.getElementById('footerQuestion');
+    const footerSwitchBtn = document.getElementById('footerSwitchBtn');
+
+    function switchMode(newMode) {
+      if (newMode === mode) return;
+      mode = newMode;
+      toggleBox.dataset.mode = mode;
+      tabSignUp.classList.toggle('active', mode === 'signup');
+      tabSignIn.classList.toggle('active', mode === 'signin');
+      const animClass = mode === 'signin' ? 'switching' : 'switching-back';
+      authForm.classList.add(animClass);
+      setTimeout(() => {
+        if (mode === 'signup') {
+          nameWrap.classList.remove('hidden');
+          submitBtn.textContent = 'Create';
+          footerQuestion.textContent = 'already have an account??';
+          footerSwitchBtn.textContent = 'Sign in';
+        } else {
+          nameWrap.classList.add('hidden');
+          submitBtn.textContent = 'Sign in';
+          footerQuestion.textContent = "don't have an account??";
+          footerSwitchBtn.textContent = 'Sign up';
+        }
+        authForm.classList.remove(animClass);
+      }, 200);
+    }
+
+    tabSignUp.addEventListener('click', () => switchMode('signup'));
+    tabSignIn.addEventListener('click', () => switchMode('signin'));
+    footerSwitchBtn.addEventListener('click', () => switchMode(mode === 'signup' ? 'signin' : 'signup'));
+
+    const passwordInput = document.getElementById('passwordInput');
+    const togglePassBtn = document.getElementById('togglePass');
+    const eyeIcon = document.getElementById('eyeIcon');
+    const eyeLabel = document.getElementById('eyeLabel');
+
+    togglePassBtn.addEventListener('click', () => {
+      const isHidden = passwordInput.type === 'password';
+      passwordInput.type = isHidden ? 'text' : 'password';
+      eyeLabel.textContent = isHidden ? 'Hide password' : 'Show password';
+      eyeIcon.innerHTML = isHidden
+        ? `<path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/>`
+        : `<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>`;
+    });
+
+    submitBtn.addEventListener('click', function (e) {
+      const rect = this.getBoundingClientRect();
+      const ripple = document.createElement('span');
+      const size = Math.max(rect.width, rect.height);
+      ripple.className = 'ripple';
+      ripple.style.width = ripple.style.height = `${size}px`;
+      ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+      ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+      this.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 550);
+    });
+
+    const toast = document.getElementById('toast');
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2800);
+    }
+
+    authForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('nameInput').value.trim();
+      const phone = document.getElementById('phoneInput').value.trim();
+      const pass = passwordInput.value.trim();
+      if (mode === 'signup' && !name) return showToast('Please enter your name');
+      if (!/^\d{10}$/.test(phone)) return showToast('Enter a valid 10-digit phone number');
+      if (pass.length < 6) return showToast('Password must be at least 6 characters');
+      showToast(mode === 'signup' ? `Welcome ${name}! Account created on Fatafat Mandawali.` : `Signed in with +91 ${phone}. Redirecting...`);
+    });
+  </script>
+</body>
+</html>
