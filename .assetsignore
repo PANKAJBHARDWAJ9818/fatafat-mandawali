@@ -1,0 +1,5 @@
+﻿.git
+.wrangler
+src
+functions
+wrangler.toml
