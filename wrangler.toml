@@ -9,4 +9,4 @@ binding = "ASSETS"
 [[d1_databases]]
 binding = "DB"
 database_name = "fatafat-db"
-database_id = "PASTE_YOUR_DATABASE_ID_HERE"
+database_id = "acaf8476-4cef-40d2-8829-ea86f219b7c8"
